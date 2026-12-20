@@ -192,7 +192,7 @@ def grouped_boxplot(ax, groups, hues, data, colours, value, group_col, hue_col, 
             if len(vals) == 0:
                 continue
             pos = i - width / 2 + w * (j + 0.5)
-            bp = ax.boxplot(vals, positions=[pos], widths=w * 0.9, patch_artist=True, showfliers=True,
+            bp = ax.boxplot(vals, positions=[pos], widths=w * 0.9, patch_artist=True, showfliers=False,
                             flierprops=dict(marker="o", markersize=2, alpha=0.3, markeredgecolor="black"),
                             medianprops=dict(color="black"))
             for patch in bp["boxes"]:
@@ -236,6 +236,8 @@ def plot_filter_bars():
     for c in ("RMSE", "MAE", "EVS"):
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df["Direction"] = np.where(df["Direction"] == "b_Woodlands", "North", "South")
+    # The spreadsheet calls the filter "Det. acc. >=0.3"; it is a cut-off on the confidence score
+    df["Filter"] = df["Filter"].astype(str).str.strip().replace({"Det. acc. >=0.3": "Score > 0.3"})
     means = df.groupby(["Direction", "Filter"])[["RMSE", "MAE", "EVS"]].mean()
     filters = list(dict.fromkeys(df["Filter"]))
     colours = ["#1f78b4", "#e31a1c"]
@@ -320,7 +322,9 @@ def plot_error_by_departure():
     d["bin"] = pd.cut(d["departure"], DEPARTURE_BINS, labels=DEPARTURE_LABELS, right=True)
     detectors = ["Mask R-CNN", "DETR"]
     directions = ["North", "South"]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 8.5), sharex=True, sharey=True)
+    # sharex is off: with a shared x axis the tick labels, and so the counts n, of the last
+    # panel drawn (southbound) were shown under both columns
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8.5), sharex=False, sharey=True)
     x = np.arange(len(DEPARTURE_LABELS))
     for r, det in enumerate(detectors):
         for c, dirn in enumerate(directions):
@@ -337,6 +341,8 @@ def plot_error_by_departure():
             ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             ax.grid(axis="y", color="#dddddd", linewidth=0.8)
             ax.set_title(f"{det}, {dirn.lower()}bound", fontsize=15)
+            ax.set_xticks(x)
+            ax.set_xticklabels([])
             if r == 1:
                 n = g.size().reindex(DEPARTURE_LABELS).fillna(0).astype(int)
                 ax.set_xticks(x)
