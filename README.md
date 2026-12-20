@@ -15,6 +15,7 @@ An earlier tutorial on the image pipeline is on the project website: [Image-base
 
 ## Repository structure
 
+
 ```
 ├── README.md
 ├── LICENSE
